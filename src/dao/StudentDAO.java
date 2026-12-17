@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class StudentDAO {
+public class StudentDAO implements Repository<Student, Integer> {
 
     private static final String SQL_INSERT =
             "INSERT INTO STUDENT (roll_number, first_name, last_name, email, phone, department, semester, cgpa, enrollment_year, status) " +
@@ -99,7 +99,8 @@ public class StudentDAO {
         }
     }
 
-    public Optional<Student> findById(int studentId) throws SQLException, InvalidDataException {
+    @Override
+    public Optional<Student> findById(Integer studentId) throws SQLException, InvalidDataException {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
@@ -218,7 +219,8 @@ public class StudentDAO {
         }
     }
 
-    public boolean delete(int studentId) throws SQLException, RecordNotFoundException {
+    @Override
+    public boolean delete(Integer studentId) throws SQLException, RecordNotFoundException {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
 

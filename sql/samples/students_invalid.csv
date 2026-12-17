@@ -1,0 +1,7 @@
+roll_number,first_name,last_name,email,phone,department,semester,cgpa,enrollment_year,status
+CS2026201,Good,Row,good.row@student.edu,+91-9000000201,Computer Science,4,8.00,2026,ACTIVE
+CS2026202,Bad,Semester,bad.semester@student.edu,+91-9000000202,Computer Science,12,8.00,2026,ACTIVE
+CS2026203,Bad,Cgpa,bad.cgpa@student.edu,+91-9000000203,Computer Science,4,15.50,2026,ACTIVE
+CS2026204,Bad,Email,bad.email.invalid,        +91-9000000204,Computer Science,4,8.00,2026,ACTIVE
+CS2026205,Bad,Status,bad.status@student.edu,+91-9000000205,Computer Science,4,8.00,2026,GRADUATED_PENDING
+CS2026206,Missing,Columns,missing.columns@student.edu,+91-9000000206

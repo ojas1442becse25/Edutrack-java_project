@@ -16,7 +16,7 @@ public class DBConnection {
     private static final String DRIVER_CLASS = "com.mysql.cj.jdbc.Driver";
 
     private static final String JDBC_URL = String.format(
-            "jdbc:mysql://%s:%s/%s?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+            "jdbc:mysql://%s:%s/%s?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata",
             System.getProperty("db.host", DEFAULT_HOST),
             System.getProperty("db.port", DEFAULT_PORT),
             System.getProperty("db.name", DEFAULT_DB)

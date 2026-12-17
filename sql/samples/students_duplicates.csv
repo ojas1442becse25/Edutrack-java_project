@@ -1,0 +1,6 @@
+roll_number,first_name,last_name,email,phone,department,semester,cgpa,enrollment_year,status
+CS2023001,Rahul,Sharma,rahul.sharma@student.edu,+91-9000000301,Computer Science,6,9.99,2026,ACTIVE
+CS2026302,New,Person,new.person@student.edu,+91-9000000302,Computer Science,4,8.00,2026,ACTIVE
+CS2023002,Different,Roll,priya.nair@student.edu,+91-9000000303,Computer Science,6,9.99,2026,ACTIVE
+CS2026304,Duplicate,InFile,dupe.in.file@student.edu,+91-9000000304,Information Technology,4,7.50,2026,ACTIVE
+CS2026304,Duplicate,InFile,dupe.in.file@student.edu,+91-9000000304,Information Technology,4,7.50,2026,ACTIVE

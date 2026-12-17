@@ -16,7 +16,7 @@ public class InputValidator {
         this.scanner = scanner != null ? scanner : new Scanner(System.in);
     }
 
-        public int readInt(String prompt, int min, int max) {
+    public int readInt(String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);
             String input = scanner.nextLine().trim();
@@ -32,11 +32,30 @@ public class InputValidator {
         }
     }
 
-        public int readInt(String prompt) {
+    public int readInt(String prompt) {
         return readInt(prompt, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
-        public double readDouble(String prompt, double min, double max) {
+    public Integer readOptionalInt(String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (input.isEmpty()) {
+                return null;
+            }
+            try {
+                int value = Integer.parseInt(input);
+                if (value >= min && value <= max) {
+                    return value;
+                }
+                System.out.println(MenuUtils.errorBanner(String.format("Please enter an integer between %d and %d, or leave blank.", min, max)));
+            } catch (NumberFormatException e) {
+                System.out.println(MenuUtils.errorBanner("Invalid number format. Leave blank to skip or enter an integer."));
+            }
+        }
+    }
+
+    public double readDouble(String prompt, double min, double max) {
         while (true) {
             System.out.print(prompt);
             String input = scanner.nextLine().trim();
@@ -52,7 +71,7 @@ public class InputValidator {
         }
     }
 
-        public String readNonEmptyString(String prompt, int maxLength) {
+    public String readNonEmptyString(String prompt, int maxLength) {
         while (true) {
             System.out.print(prompt);
             String input = scanner.nextLine().trim();
@@ -68,8 +87,11 @@ public class InputValidator {
         }
     }
 
-        public String readOptionalString(String prompt, String defaultValue, int maxLength) {
-        System.out.print(prompt + (defaultValue != null ? " [Default: " + defaultValue + "]: " : ": "));
+    public String readOptionalString(String prompt, String defaultValue, int maxLength) {
+        String suffix = (defaultValue != null && !defaultValue.isEmpty())
+                ? " [Default: " + defaultValue + "]: "
+                : ": ";
+        System.out.print(prompt + suffix);
         String input = scanner.nextLine().trim();
         if (input.isEmpty()) {
             return defaultValue;
@@ -81,7 +103,7 @@ public class InputValidator {
         return input;
     }
 
-        public String readEmail(String prompt) {
+    public String readEmail(String prompt) {
         while (true) {
             System.out.print(prompt);
             String email = scanner.nextLine().trim();
@@ -92,7 +114,7 @@ public class InputValidator {
         }
     }
 
-        public LocalDate readDate(String prompt) {
+    public LocalDate readDate(String prompt) {
         while (true) {
             System.out.print(prompt + " (yyyy-MM-dd): ");
             String input = scanner.nextLine().trim();
@@ -104,7 +126,7 @@ public class InputValidator {
         }
     }
 
-        public LocalDateTime readDateTime(String prompt) {
+    public LocalDateTime readDateTime(String prompt) {
         while (true) {
             System.out.print(prompt + " (yyyy-MM-dd HH:mm): ");
             String input = scanner.nextLine().trim();
@@ -116,7 +138,7 @@ public class InputValidator {
         }
     }
 
-        public boolean readConfirmation(String prompt) {
+    public boolean readConfirmation(String prompt) {
         while (true) {
             System.out.print(prompt + " (y/n): ");
             String input = scanner.nextLine().trim().toLowerCase();
@@ -130,7 +152,7 @@ public class InputValidator {
         }
     }
 
-        public void pressEnterToContinue() {
+    public void pressEnterToContinue() {
         System.out.print("\nPress [Enter] to continue...");
         scanner.nextLine();
     }

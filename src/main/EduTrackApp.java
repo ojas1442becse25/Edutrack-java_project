@@ -20,7 +20,6 @@ public class EduTrackApp {
 
         MenuUtils.printAppLogo();
 
-        // verify db connection
         System.out.println("Checking database connection...");
         boolean connected = DBConnection.testConnection();
         if (!connected) {
@@ -28,7 +27,6 @@ public class EduTrackApp {
             System.exit(1);
         }
 
-        // init services
         StudentService studentService = new StudentService();
         TeacherService teacherService = new TeacherService();
         ClassService classService = new ClassService();
@@ -36,20 +34,18 @@ public class EduTrackApp {
         PlacementService placementService = new PlacementService();
         AuditService auditService = new AuditService();
 
-        // init menus
         TeacherMenu teacherMenu = new TeacherMenu(teacherService, classService, quizService, validator);
         StudentMenu studentMenu = new StudentMenu(studentService, classService, quizService, placementService, validator);
         AdminMenu adminMenu = new AdminMenu(placementService, studentService, teacherService, auditService, validator);
 
-        // main loop
         boolean running = true;
         while (running) {
             try {
                 MenuUtils.printHeader("EDUTRACK MAIN ROLE NAVIGATION");
-                System.out.println("1. Faculty & Instructor Portal");
-                System.out.println("2. Student Self-Service Portal");
-                System.out.println("3. Placement & Academic Administration Portal");
-                System.out.println("4. Exit Application");
+                System.out.println("  1. Faculty & Instructor Portal");
+                System.out.println("  2. Student Self-Service Portal");
+                System.out.println("  3. University & Placement Administration Portal");
+                System.out.println("  4. Exit Application");
 
                 int choice = validator.readInt("\nSelect role to login [1-4]: ", 1, 4);
                 switch (choice) {

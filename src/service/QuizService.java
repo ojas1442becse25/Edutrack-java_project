@@ -80,6 +80,22 @@ public class QuizService {
         return quiz.get();
     }
 
+    public List<Quiz> getQuizzesByClass(int classId)
+            throws RecordNotFoundException, SQLException, InvalidDataException {
+        if (!classDAO.findById(classId).isPresent()) {
+            throw new RecordNotFoundException("Class section with ID #" + classId + " does not exist.");
+        }
+        return quizDAO.findByClassId(classId);
+    }
+
+    public List<Quiz> getActiveQuizzesByClass(int classId)
+            throws RecordNotFoundException, SQLException, InvalidDataException {
+        if (!classDAO.findById(classId).isPresent()) {
+            throw new RecordNotFoundException("Class section with ID #" + classId + " does not exist.");
+        }
+        return quizDAO.findActiveQuizzesByClassId(classId);
+    }
+
         public QuizSubmission submitQuiz(int quizId, int studentId, double scoreObtained, String remarks)
             throws RecordNotFoundException, EligibilityException, DuplicateRecordException, InvalidDataException, SQLException {
 

@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class QuizSubmissionDAO {
-
     private static final String SQL_INSERT =
             "INSERT INTO QUIZ_SUBMISSION (quiz_id, student_id, score_obtained, submission_date, status, remarks) " +
             "VALUES (?, ?, ?, ?, ?, ?)";
@@ -34,6 +33,10 @@ public class QuizSubmissionDAO {
     private static final String SQL_FIND_BY_STUDENT =
             "SELECT submission_id, quiz_id, student_id, score_obtained, submission_date, status, remarks " +
             "FROM QUIZ_SUBMISSION WHERE student_id = ? ORDER BY submission_date DESC";
+
+    private static final String SQL_FIND_ALL =
+            "SELECT submission_id, quiz_id, student_id, score_obtained, submission_date, status, remarks " +
+            "FROM QUIZ_SUBMISSION ORDER BY quiz_id ASC, student_id ASC";
 
     private static final String SQL_FIND_BY_QUIZ_AND_STUDENT =
             "SELECT submission_id, quiz_id, student_id, score_obtained, submission_date, status, remarks " +
@@ -124,8 +127,7 @@ public class QuizSubmissionDAO {
         return list;
     }
 
-        public Optional<QuizSubmission> findByQuizAndStudent(int quizId, int studentId) throws SQLException, InvalidDataException {
-        try (Connection conn = DBConnection.getConnection();
+        public Optional<QuizSubmission> findByQuizAndStudent(int quizId, int studentId) throws SQLException, InvalidDataException {        try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_QUIZ_AND_STUDENT)) {
 
             ps.setInt(1, quizId);
@@ -137,6 +139,19 @@ public class QuizSubmissionDAO {
             }
         }
         return Optional.empty();
+    }
+
+        public List<QuizSubmission> findAll() throws SQLException, InvalidDataException {
+        List<QuizSubmission> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(mapResultSetToSubmission(rs));
+            }
+        }
+        return list;
     }
 
         public boolean evaluate(int submissionId, double score, SubmissionStatus status, String remarks)

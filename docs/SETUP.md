@@ -1,34 +1,28 @@
 # EduTrack — Installation, Setup & Execution Guide
 
-This guide provides instructions for configuring MySQL 8.0, compiling the source code, and running the **EduTrack** application across Windows, macOS, and Linux platforms.
+This guide explains how to initialize the MySQL 8.0 schema, compile the Java source tree, and run the **EduTrack** console application on Windows, macOS, and Linux.
 
 ---
 
 ## 1. System Requirements
 
-* **Java Development Kit (JDK)**: Java 8 or higher (Java 11, 17, 21, or 27 recommended). Verify via:
-  ```bash
+* **Java Development Kit (JDK)**: Java 8 or higher (tested on JDK 27). Verify via:
+  ```powershell
   javac -version
   java -version
   ```
 * **MySQL Database**: MySQL Server 8.0+ running on local port `3306`.
-* **JDBC Connector**: `lib/mysql-connector-java-8.0.33.jar` (packaged in the `lib/` directory).
+* **JDBC Connector**: `lib/mysql-connector-java-8.0.33.jar` (included in `lib/`).
 
 ---
 
 ## 2. MySQL Database Schema Initialization
 
-Open a terminal or command prompt and execute the schema DDL script into your MySQL instance:
+Execute `sql/edutrack_schema.sql` against your local MySQL server to create `edutrack_db`, deploy all 12 tables, and insert 3 seed records per table:
 
-### Windows (PowerShell or Command Prompt):
+### Windows:
 ```powershell
-# Using cmd.exe redirection
 cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -proot < "d:\Edutrack\sql\edutrack_schema.sql"'
-```
-*Or using the MySQL interactive client:*
-```sql
-mysql -u root -p
-mysql> SOURCE d:/Edutrack/sql/edutrack_schema.sql;
 ```
 
 ### macOS / Linux:
@@ -36,51 +30,54 @@ mysql> SOURCE d:/Edutrack/sql/edutrack_schema.sql;
 mysql -u root -p < sql/edutrack_schema.sql
 ```
 
-This creates the database `edutrack_db`, sets character set `utf8mb4`, deploys all 12 tables, enforces foreign key cascade constraints, creates performance indexes, and populates 3 test records per table.
-
 ---
 
 ## 3. Database Credentials Configuration
 
-By default, [DBConnection.java](file:///d:/Edutrack/src/database/DBConnection.java) connects using:
+By default, [DBConnection.java](file:///d:/Edutrack/src/database/DBConnection.java) connects to:
 * **Host**: `localhost`
 * **Port**: `3306`
 * **Database**: `edutrack_db`
 * **User**: `root`
 * **Password**: `root`
 
-### Custom Credentials:
-You can supply your MySQL credentials at runtime without modifying Java code via System Properties:
-```bash
+You can override credentials at runtime using JVM system properties or environment variables:
+```powershell
 java -Ddb.user=your_username -Ddb.password=your_password -cp "bin;lib/mysql-connector-java-8.0.33.jar" main.EduTrackApp
 ```
-Or via Environment Variables:
-```bash
-export EDUTRACK_DB_USER="your_user"
-export EDUTRACK_DB_PASSWORD="your_password"
+
+Test database connectivity standalone:
+```powershell
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" database.DBConnection
 ```
 
 ---
 
 ## 4. Compilation Instructions
 
-Compile all project layers from the root repository directory (`d:\Edutrack`):
+Compile all Java packages from the project root (`d:\Edutrack`):
 
-### Windows (PowerShell / Command Prompt):
+### Windows (PowerShell):
 ```powershell
-javac -d bin -cp "bin;lib/mysql-connector-java-8.0.33.jar" src/exception/*.java src/model/*.java src/database/*.java src/dao/*.java src/service/*.java src/util/*.java src/main/*.java
+$files = Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName }
+javac -d bin -cp "lib/mysql-connector-java-8.0.33.jar" -encoding UTF-8 $files
+```
+
+### Windows (Command Prompt):
+```bat
+for /r src %f in (*.java) do @echo %f >> sources.txt
+javac -d bin -cp "lib/mysql-connector-java-8.0.33.jar" -encoding UTF-8 @sources.txt
+del sources.txt
 ```
 
 ### macOS / Linux:
 ```bash
-javac -d bin -cp "bin:lib/mysql-connector-java-8.0.33.jar" src/exception/*.java src/model/*.java src/database/*.java src/dao/*.java src/service/*.java src/util/*.java src/main/*.java
+javac -d bin -cp "lib/mysql-connector-java-8.0.33.jar" -encoding UTF-8 $(find src -name "*.java")
 ```
 
 ---
 
-## 5. Running the Application
-
-Launch the main console interactive application:
+## 5. Running the Console Application
 
 ### Windows:
 ```powershell
@@ -92,40 +89,67 @@ java -cp "bin;lib/mysql-connector-java-8.0.33.jar" main.EduTrackApp
 java -cp "bin:lib/mysql-connector-java-8.0.33.jar" main.EduTrackApp
 ```
 
+### Console Menu Navigation Highlights
+
+| Portal | Option | Feature |
+|---|---|---|
+| **Teacher** | `1`–`7` | Assigned courses, create class, enrollments/attendance/grades, progress diary, resources, quizzes & grading |
+| **Teacher** | `8`–`10` | At-risk students (`< 60%` / grade `F`), Stream API class analytics report, export class analytics CSV |
+| **Student** | `1`–`3` | Academic summary & course attendance/grades, study materials, attempt active quizzes |
+| **Student** | `4`–`7` | Placement drives, Stream API eligibility dashboard, thread-safe drive apply, application status tracker |
+| **Admin** | `1`–`5` | Register companies, create placement drives, review applications, update status, audit trail |
+| **Admin** | `6`–`9` | Register students/teachers, filter student directory (`Predicate`), enroll student in class |
+| **Admin** | `10`–`12` | Academic analytics, Placement analytics, CSV Import & Export Centre (10 report types) |
+
 ---
 
 ## 6. Seed Credentials for Quick Evaluation
 
-You can use the following pre-loaded credentials to test each portal immediately:
-
-| Portal | Login Identifier | Seed User Name | Context Details |
+| Portal | Login Identifier | Seed User Name | Context |
 |---|---|---|---|
-| **Faculty Portal** | `alan.turing@edutrack.edu` | Dr. Alan Turing | Assigned to `CS301` (DBMS) |
-| **Faculty Portal** | `grace.hopper@edutrack.edu` | Dr. Grace Hopper | Assigned to `CS302` (OOP Java) |
+| **Teacher Portal** | `alan.turing@edutrack.edu` | Dr. Alan Turing | Assigned to `CS301` (DBMS) |
+| **Teacher Portal** | `grace.hopper@edutrack.edu` | Dr. Grace Hopper | Assigned to `CS302` (OOP Java) |
 | **Student Portal** | `CS2023001` | Rahul Sharma | Sem 6, CGPA 8.75 |
 | **Student Portal** | `CS2023002` | Priya Nair | Sem 6, CGPA 9.20 |
 | **Student Portal** | `IT2023003` | Aman Verma | Sem 6, CGPA 7.40 |
-| **Admin Portal** | Direct Selection (Option 3) | Academic & Placement Admin | Full access |
+| **Admin Portal** | Option `3` (Direct access) | Academic & Placement Admin | Full console access |
 
 ---
 
 ## 7. Running Automated Test Suites
 
-To execute the individual verification suites and regenerate evidence logs:
+Run any verification suite from `d:\Edutrack`:
 
-* **Step 2 (Core DAOs & Domain Validation)**:
-  ```bash
-  java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step2DAOTest
-  ```
-* **Step 3 (Atomic Commit & Rollback Transactions)**:
-  ```bash
-  java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step3TransactionAndDAOTest
-  ```
-* **Step 4 (Service Layer & Multi-Threaded Concurrency)**:
-  ```bash
-  java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step4ServiceAndConcurrencyTest
-  ```
-* **Step 5 (Full End-to-End Workflow Integration)**:
-  ```bash
-  java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step5EndToEndTest
-  ```
+```powershell
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step2DAOTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step3TransactionAndDAOTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step4ServiceAndConcurrencyTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step5EndToEndTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step6AnalyticsTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step7GenericsAndCsvTest
+```
+
+Each runner writes its report to `evidence/stepN_verification.txt` and cleans up temporary test rows so the 3 seed records per table remain intact:
+
+| Suite | Expected Checks |
+|---|---|
+| `Step2DAOTest` | 40 / 40 |
+| `Step3TransactionAndDAOTest` | 37 / 37 |
+| `Step4ServiceAndConcurrencyTest` | 33 / 33 |
+| `Step5EndToEndTest` | 19 / 19 |
+| `Step6AnalyticsTest` | 51 / 51 |
+| `Step7GenericsAndCsvTest` | 54 / 54 |
+
+---
+
+## 8. Sample CSV Files for Import Testing
+
+Located in `sql/samples/`:
+
+| File | Behavior |
+|---|---|
+| `students_valid.csv` | 5 valid rows — all 5 imported cleanly |
+| `students_invalid.csv` | 1 valid + 5 rejected rows with row-level reasons (semester, CGPA, email, status, missing columns) |
+| `students_duplicates.csv` | 2 valid + 3 skipped rows (existing seed rolls `CS2023001`, `CS2023002`, and duplicate email) |
+
+Test them in the console via **Admin Portal → Option `12` → Option `2`** (enter e.g. `sql/samples/students_valid.csv`). Exported CSV reports are written relative to the working directory (e.g., `edutrack_students_report.csv`).

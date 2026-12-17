@@ -1,0 +1,6 @@
+roll_number,first_name,last_name,email,phone,department,semester,cgpa,enrollment_year,status
+CS2026101,Tanvi,Patel,tanvi.patel@student.edu,+91-9000000101,Computer Science,4,8.40,2026,ACTIVE
+IT2026102,Aditya,Rao,aditya.rao@student.edu,+91-9000000102,Information Technology,4,7.60,2026,ACTIVE
+CS2026103,Ishaan,Gupta,ishaan.gupta@student.edu,+91-9000000103,Computer Science,6,9.10,2026,ACTIVE
+IT2026104,Sneha,Iyer,sneha.iyer@student.edu,+91-9000000104,Information Technology,2,6.85,2026,ACTIVE
+EC2026105,Vikram,Deshmukh,vikram.deshmukh@student.edu,+91-9000000105,Electronics Engineering,8,7.95,2026,ACTIVE

@@ -1,117 +1,117 @@
 # EduTrack — Academic & Campus Placement Management System
 
-**EduTrack** is an enterprise-grade Milestone 5 Java + MySQL Console Application designed for universities, engineering colleges, and higher education institutes. It delivers an end-to-end platform bridging faculty course management, student academic self-service, internal assessments, and campus placement recruiting drives with thread-safe slot allocation.
+**EduTrack** is a pure **Core Java + MySQL Console Application** built for universities and colleges using a clean **3-Layer Architecture** (`Presentation -> Service -> DAO -> MySQL`). It covers Milestones 1–7 end-to-end: relational JDBC persistence, atomic commit/rollback transactions, thread-safe concurrent placement slot allocation, Lambda & Stream API analytics, Generic `Repository<T, ID>`, and CSV bulk import/export.
 
 ---
 
-## 🌟 Key Features by User Role
+## Key Features by User Role
 
-### 1. 🎓 Faculty & Instructor Portal
-* **Course Sections Management**: Create and configure semester courses with credit ratings and capacity ceilings.
-* **Teaching Progress Diary**: Log daily lectures, syllabus topic progression, and teaching hours.
-* **Course Resource Repository**: Upload syllabus documents, lecture notes, video links, and presentations.
-* **Assessment & Quiz Authoring**: Design quizzes with customizable passing cutoff marks and submission deadlines.
-* **Grading & Evaluation Feedback**: Review student quiz submissions and assign qualitative feedback notes.
-* **Early-Warning Engine**: Detect at-risk students flagged automatically when course attendance drops below 60% or when a failing grade (`F`) is assigned.
+### 1. Faculty & Instructor Portal (`TeacherMenu`)
+* **Assigned Courses & Section Creation**: View assigned classes and create new course sections.
+* **Enrollment, Attendance & Grades**: View enrolled students, enroll students atomically (with `AUDIT_LOG`), and update attendance/grades.
+* **Teaching Progress Diary**: View and log daily lecture topics, hours taught, and remarks.
+* **Course Resource Repository**: View and upload syllabus files, notes, assignments, video links, and slides.
+* **Quiz Management & Evaluation**: Author, publish, and close quizzes; review student submissions and enter grades/feedback.
+* **Early-Warning Engine**: Flag at-risk students with `< 60%` attendance or grade `F`.
+* **Class Analytics & CSV Export**: Stream API analytics scoped to the logged-in instructor's classes and one-click CSV export.
 
-### 2. 👨‍🎓 Student Self-Service Portal
-* **Academic Dashboard**: Instant view of enrolled courses, credits, overall attendance percentage, and quiz grade averages.
-* **Study Material Access**: Browse and retrieve lecture notes, slides, and syllabus documents by course.
-* **Online Quiz Engine**: Attempt active course quizzes with deadline validation and automatic pass/fail evaluation.
-* **Campus Placement Hub**: Explore active recruitment drives, packages (LPA), eligibility cutoff criteria, and application deadlines.
-* **Thread-Safe Application Submission**: Apply for placement drives with automated validation against disciplinary standing, department eligibility, and CGPA cutoffs.
-* **Application Tracker**: Follow real-time interview progression from `APPLIED` to `SHORTLISTED`, `TECHNICAL_ROUND`, `HR_ROUND`, and `OFFERED`.
+### 2. Student Self-Service Portal (`StudentMenu`)
+* **Academic Performance Summary**: View CGPA, average attendance, quiz scores, and enrolled courses with per-course attendance and grades.
+* **Study Materials**: Browse uploaded syllabus, lecture notes, and links for enrolled courses.
+* **Active Quizzes**: Inspect published quizzes, view past attempts/scores, and submit active quizzes with deadline and enrollment enforcement.
+* **Placement Drives & Eligibility Dashboard**: Explore active drives and run the Stream API eligibility checker across all drives with exact cutoff/department reasons.
+* **Thread-Safe Application Submission**: Apply for placement drives using `PlacementService.applyForDriveThreadSafe(...)`.
+* **Application Tracker**: Track real-time application progression (`APPLIED`, `SHORTLISTED`, `TECHNICAL_ROUND`, `HR_ROUND`, `OFFERED`, `REJECTED`).
 
-### 3. 🏢 University & Placement Administration Portal
-* **Corporate Partner Onboarding**: Register recruiters, industry sector details, and HR contact coordinates.
-* **Placement Drive Activation**: Create drives with specific CGPA criteria, annual package (LPA), and vacancy caps.
-* **Candidate Review Pipeline**: Filter applicant pools and advance qualified candidates through interview stages.
-* **System Audit Trail**: Access the immutable `AUDIT_LOG` recording sensitive enrollment and job application events.
-* **Student & Faculty Provisioning**: Onboard new students and instructors with automated duplicate key prevention.
-
----
-
-## 🛠 Technology Stack
-
-* **Programming Language**: Core Java (Java 8+ / JDK 17 / JDK 21 / JDK 27 compatible)
-* **Relational Database**: MySQL Server 8.0+ (InnoDB Storage Engine with strict foreign key constraints)
-* **Database Driver**: MySQL Connector/J `8.0.33` (`mysql-connector-java-8.0.33.jar`)
-* **Persistence Mechanism**: Standard JDBC (`java.sql.*`) with `DriverManager`, `PreparedStatement`, and `ResultSet`
-* **Concurrency Model**: Multithreaded synchronization utilizing per-drive monitor locks and atomic transaction boundaries
-* **Architecture**: Strict 3-Layer Enterprise Design Pattern (Presentation $\to$ Service $\to$ DAO $\to$ MySQL)
+### 3. University & Placement Administration Portal (`AdminMenu`)
+* **Corporate Partner & Drive Management**: Onboard recruiting companies, activate placement drives, review candidate applications, and update interview statuses.
+* **Student & Faculty Provisioning**: Register students and teachers, view/filter student records by department and semester using composed `Predicate`s, and enroll students into classes.
+* **System Audit Trail**: Inspect immutable `AUDIT_LOG` records generated by transactions.
+* **Academic & Placement Analytics (Milestone 6)**: Filtered Stream API reports for CGPA distribution, department stats, top-5 students, class performance, at-risk lists, quiz metrics, drive statistics, and eligible candidate rankings.
+* **CSV Import & Export Centre (Milestone 7)**: Generate import templates, bulk import students with row-level `REJECTED`/`SKIPPED` tables (partial success), and export all 10 report types via generic `CsvExporter<T>`.
 
 ---
 
-## 📂 Project Directory Structure
+## Technology Stack
 
-```
+* **Language**: Core Java (Java 8+ / JDK 17 / JDK 21 / JDK 27 compatible)
+* **Database**: MySQL Server 8.0+ (InnoDB, 12 tables with PK/FK/UNIQUE/CHECK constraints & indexes)
+* **JDBC Driver**: MySQL Connector/J `8.0.33` (`lib/mysql-connector-java-8.0.33.jar`)
+* **Persistence**: JDBC `DriverManager`, `PreparedStatement`, `ResultSet`, `Statement.RETURN_GENERATED_KEYS`, explicit `commit()`/`rollback()` transactions
+* **Concurrency**: `synchronized` per-drive monitor locks via `ConcurrentHashMap` in `PlacementService`
+* **Functional & Generic Java**: Lambdas, `Predicate`, `Function`, `Consumer`, Stream API (`filter`, `map`, `sorted`, `groupingBy`, `averagingDouble`, `summarizingDouble`), Generic `Repository<T, ID>`, `CsvExporter<T>`, and `ImportResult<T>`
+* **File Handling**: `BufferedReader`/`FileReader` & `BufferedWriter`/`FileWriter` with try-with-resources, RFC 4180 CSV escaping, and spreadsheet formula neutralization
+
+---
+
+## Project Directory Structure
+
+```text
 d:\Edutrack\
 ├── bin/                             # Compiled Java bytecode (.class files)
-├── docs/                            # Complete system documentation
-│   ├── ARCHITECTURE.md              # 3-Layer design & viva concepts guide
-│   ├── README.md                    # Project overview & feature guide
-│   └── SETUP.md                     # Step-by-step setup & execution instructions
-├── evidence/                        # Automated verification reports
-│   ├── step1_verification.txt       # Schema & connection verification
-│   ├── step2_verification.txt       # Core DAOs CRUD verification
-│   ├── step3_verification.txt       # Atomic transactions (Commit & Rollback)
-│   ├── step4_verification.txt       # Service layer & concurrency verification
-│   └── step5_verification.txt       # Full End-to-End workflow integration test
-├── lib/                             # External runtime libraries
+├── docs/                            # Documentation
+│   ├── ARCHITECTURE.md              # 3-Layer architecture, ER schema & viva concepts
+│   ├── MILESTONE_6_7.md             # Lambda, Stream API, Generics & CSV details
+│   ├── README.md                    # Project overview & console quick start
+│   └── SETUP.md                     # Setup, compilation & test instructions
+├── evidence/                        # Verification test outputs (step1..step7)
+├── lib/                             # MySQL JDBC Driver JAR
 │   └── mysql-connector-java-8.0.33.jar
 ├── sql/
-│   └── edutrack_schema.sql          # Complete 12-table DDL & seed dataset
+│   ├── edutrack_schema.sql          # 12-table MySQL DDL + seed records
+│   └── samples/                     # Sample CSV files for bulk student import
+│       ├── students_valid.csv
+│       ├── students_invalid.csv
+│       └── students_duplicates.csv
 └── src/
-    ├── database/                    # Connection management
-    │   └── DBConnection.java        # JDBC connection factory & diagnostics
-    ├── exception/                   # Domain exceptions
-    │   ├── DuplicateRecordException.java
-    │   ├── EligibilityException.java
-    │   ├── InvalidDataException.java
-    │   └── RecordNotFoundException.java
-    ├── model/                       # 12 Domain entity models
-    │   ├── Application.java
-    │   ├── AuditLog.java
-    │   ├── ClassEntity.java
-    │   ├── ClassEnrollment.java
-    │   ├── ClassProgressLog.java
-    │   ├── ClassResource.java
-    │   ├── Company.java
-    │   ├── PlacementDrive.java
-    │   ├── Quiz.java
-    │   ├── QuizSubmission.java
-    │   ├── Student.java
-    │   └── Teacher.java
-    ├── dao/                         # 12 Data Access Objects
-    │   ├── ApplicationDAO.java
-    │   ├── AuditLogDAO.java
-    │   ├── ClassDAO.java
-    │   ├── ClassEnrollmentDAO.java
-    │   ├── ClassProgressLogDAO.java
-    │   ├── ClassResourceDAO.java
-    │   ├── CompanyDAO.java
-    │   ├── PlacementDriveDAO.java
-    │   ├── QuizDAO.java
-    │   ├── QuizSubmissionDAO.java
-    │   ├── StudentDAO.java
-    │   └── TeacherDAO.java
-    ├── service/                     # Business logic layer
-    │   ├── AuditService.java
-    │   ├── ClassService.java
-    │   ├── PlacementService.java
-    │   ├── QuizService.java
-    │   ├── StudentService.java
-    │   └── TeacherService.java
-    ├── util/                        # Verification runners & console utilities
-    │   ├── InputValidator.java
-    │   ├── MenuUtils.java
-    │   ├── Step2DAOTest.java
-    │   ├── Step3TransactionAndDAOTest.java
-    │   ├── Step4ServiceAndConcurrencyTest.java
-    │   └── Step5EndToEndTest.java
-    └── main/                        # Presentation menus & entry point
-        ├── AdminMenu.java
+    ├── database/DBConnection.java   # JDBC connection utility
+    ├── exception/                   # Custom checked exceptions (4 classes)
+    ├── model/                       # Domain entity POJOs (12 classes)
+    ├── dao/                         # Repository<T, ID> & 12 JDBC DAOs
+    ├── service/                     # Business logic, analytics & CSV services
+    ├── util/                        # InputValidator, MenuUtils, CSV utils & Step2–7 tests
+    └── main/                        # Console Entry Point & Role Menus
         ├── EduTrackApp.java
+        ├── TeacherMenu.java
         ├── StudentMenu.java
-        └── TeacherMenu.java
+        └── AdminMenu.java
 ```
+
+---
+
+## Quick Start (Console Only)
+
+```powershell
+# 1. Compile all Java files
+$files = Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName }
+javac -d bin -cp "lib/mysql-connector-java-8.0.33.jar" -encoding UTF-8 $files
+
+# 2. Run the interactive Console Application
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" main.EduTrackApp
+
+# 3. Run Milestone Verification Suites
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step2DAOTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step3TransactionAndDAOTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step4ServiceAndConcurrencyTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step5EndToEndTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step6AnalyticsTest
+java -cp "bin;lib/mysql-connector-java-8.0.33.jar" util.Step7GenericsAndCsvTest
+```
+
+### Seed Login Credentials
+* **Teacher Portal**: `alan.turing@edutrack.edu` or `grace.hopper@edutrack.edu`
+* **Student Portal**: `CS2023001`, `CS2023002`, or `IT2023003`
+* **Admin Portal**: Select Option `3` directly from the main menu
+
+---
+
+## Verification Summary
+
+| Suite | Result |
+|---|---|
+| `Step2DAOTest` — Core DAOs & Domain Validation | 40 / 40 passed |
+| `Step3TransactionAndDAOTest` — Atomic Commit & Rollback | 37 / 37 passed |
+| `Step4ServiceAndConcurrencyTest` — Service Rules & Thread Safety | 33 / 33 passed |
+| `Step5EndToEndTest` — Cross-Role E2E Workflow | 19 / 19 passed |
+| `Step6AnalyticsTest` — Lambda & Stream API Analytics | 51 / 51 passed |
+| `Step7GenericsAndCsvTest` — Generics & CSV Import/Export | 54 / 54 passed |

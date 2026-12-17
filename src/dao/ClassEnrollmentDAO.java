@@ -42,6 +42,10 @@ public class ClassEnrollmentDAO {
             "SELECT enrollment_id, class_id, student_id, enrollment_date, attendance_percentage, grade, status, created_at " +
             "FROM CLASS_ENROLLMENT WHERE student_id = ? ORDER BY class_id ASC";
 
+    private static final String SQL_FIND_ALL =
+            "SELECT enrollment_id, class_id, student_id, enrollment_date, attendance_percentage, grade, status, created_at " +
+            "FROM CLASS_ENROLLMENT ORDER BY enrollment_id ASC";
+
     private static final String SQL_UPDATE_ATTENDANCE_GRADE =
             "UPDATE CLASS_ENROLLMENT SET attendance_percentage = ?, grade = ? WHERE enrollment_id = ?";
 
@@ -214,8 +218,7 @@ public class ClassEnrollmentDAO {
         return list;
     }
 
-    public List<ClassEnrollment> findEnrollmentsByStudentId(int studentId) throws SQLException, InvalidDataException {
-        List<ClassEnrollment> list = new ArrayList<>();
+    public List<ClassEnrollment> findEnrollmentsByStudentId(int studentId) throws SQLException, InvalidDataException {        List<ClassEnrollment> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_STUDENT)) {
 
@@ -224,6 +227,19 @@ public class ClassEnrollmentDAO {
                 while (rs.next()) {
                     list.add(mapResultSetToEnrollment(rs));
                 }
+            }
+        }
+        return list;
+    }
+
+    public List<ClassEnrollment> findAll() throws SQLException, InvalidDataException {
+        List<ClassEnrollment> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(mapResultSetToEnrollment(rs));
             }
         }
         return list;

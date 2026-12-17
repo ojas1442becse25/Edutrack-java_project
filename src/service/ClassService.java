@@ -129,6 +129,17 @@ public class ClassService {
         return enrollmentDAO.enrollStudentWithAudit(enrollment, performedBy);
     }
 
+    public List<ClassEnrollment> getEnrollmentsByClass(int classId)
+            throws RecordNotFoundException, SQLException, InvalidDataException {
+        getClassById(classId);
+        return enrollmentDAO.findEnrollmentsByClassId(classId);
+    }
+
+    public List<ClassEnrollment> getEnrollmentsByStudent(int studentId)
+            throws SQLException, InvalidDataException {
+        return enrollmentDAO.findEnrollmentsByStudentId(studentId);
+    }
+
         public boolean updateAttendanceAndGrade(int enrollmentId, double attendance, String grade)
             throws InvalidDataException, RecordNotFoundException, SQLException {
 

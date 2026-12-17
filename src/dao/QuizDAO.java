@@ -34,6 +34,10 @@ public class QuizDAO {
             "SELECT quiz_id, class_id, title, total_marks, passing_marks, due_date, status, created_at " +
             "FROM QUIZ WHERE class_id = ? AND status = 'PUBLISHED' ORDER BY due_date ASC";
 
+    private static final String SQL_FIND_ALL =
+            "SELECT quiz_id, class_id, title, total_marks, passing_marks, due_date, status, created_at " +
+            "FROM QUIZ ORDER BY quiz_id ASC";
+
     private static final String SQL_UPDATE_STATUS =
             "UPDATE QUIZ SET status = ? WHERE quiz_id = ?";
 
@@ -111,6 +115,19 @@ public class QuizDAO {
                 while (rs.next()) {
                     list.add(mapResultSetToQuiz(rs));
                 }
+            }
+        }
+        return list;
+    }
+
+        public List<Quiz> findAll() throws SQLException, InvalidDataException {
+        List<Quiz> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(mapResultSetToQuiz(rs));
             }
         }
         return list;

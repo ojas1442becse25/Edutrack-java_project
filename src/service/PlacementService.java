@@ -159,27 +159,8 @@ public class PlacementService {
         }
         Student student = studentOpt.get();
 
-        if (student.getStatus() != StudentStatus.ACTIVE) {
-            throw new EligibilityException("Student #" + studentId + " is not eligible for placements (Status: " + student.getStatus() + ").");
-        }
-
-        // Department eligibility check
-        if (!"ALL".equalsIgnoreCase(drive.getEligibleDepartment())) {
-            String allowed = drive.getEligibleDepartment().toUpperCase();
-            String studentDept = student.getDepartment().toUpperCase();
-            if (!allowed.contains(studentDept)) {
-                throw new EligibilityException("Department mismatch: Student (" + student.getDepartment() +
-                        ") is not eligible for drive open to: " + drive.getEligibleDepartment() + ".");
-            }
-        }
-
-        // CGPA cutoff criteria check
-        if (student.getCgpa() < drive.getMinCgpaCriteria()) {
-            throw new EligibilityException(String.format(
-                    "Eligibility check failed: Student CGPA (%.2f) does not meet minimum drive criteria (%.2f).",
-                    student.getCgpa(), drive.getMinCgpaCriteria()
-            ));
-        }
+        // Shared eligibility rules (also used by ReportService for eligible-candidate reports)
+        validateStudentEligibility(drive, student);
 
         // Duplicate application check
         Optional<Application> existing = applicationDAO.findByDriveAndStudent(driveId, studentId);
@@ -205,9 +186,40 @@ public class PlacementService {
         }
     }
 
+    /**
+     * Single source of truth for placement eligibility rules, reused by
+     * applyForDriveThreadSafe() and by the analytics eligible-candidate reports.
+     * Throws EligibilityException with the precise failure reason.
+     */
+    public static void validateStudentEligibility(PlacementDrive drive, Student student)
+            throws EligibilityException {
+
+        if (student.getStatus() != StudentStatus.ACTIVE) {
+            throw new EligibilityException("Student #" + student.getStudentId()
+                    + " is not eligible for placements (Status: " + student.getStatus() + ").");
+        }
+
+        // Department eligibility check
+        if (!"ALL".equalsIgnoreCase(drive.getEligibleDepartment())) {
+            String allowed = drive.getEligibleDepartment().toUpperCase();
+            String studentDept = student.getDepartment().toUpperCase();
+            if (!allowed.contains(studentDept)) {
+                throw new EligibilityException("Department mismatch: Student (" + student.getDepartment() +
+                        ") is not eligible for drive open to: " + drive.getEligibleDepartment() + ".");
+            }
+        }
+
+        // CGPA cutoff criteria check
+        if (student.getCgpa() < drive.getMinCgpaCriteria()) {
+            throw new EligibilityException(String.format(
+                    "Eligibility check failed: Student CGPA (%.2f) does not meet minimum drive criteria (%.2f).",
+                    student.getCgpa(), drive.getMinCgpaCriteria()
+            ));
+        }
+    }
+
     public List<Application> getApplicationsByDrive(int driveId)
             throws RecordNotFoundException, SQLException, InvalidDataException {
-
         getDriveById(driveId);
         return applicationDAO.findByDriveId(driveId);
     }

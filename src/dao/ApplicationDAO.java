@@ -41,6 +41,10 @@ public class ApplicationDAO {
             "SELECT application_id, drive_id, student_id, application_date, status, interview_feedback " +
             "FROM APPLICATION WHERE drive_id = ? AND student_id = ?";
 
+    private static final String SQL_FIND_ALL =
+            "SELECT application_id, drive_id, student_id, application_date, status, interview_feedback " +
+            "FROM APPLICATION ORDER BY application_id ASC";
+
     private static final String SQL_UPDATE_STATUS =
             "UPDATE APPLICATION SET status = ?, interview_feedback = ? WHERE application_id = ?";
 
@@ -205,8 +209,7 @@ public class ApplicationDAO {
         return list;
     }
 
-    public Optional<Application> findByDriveAndStudent(int driveId, int studentId) throws SQLException, InvalidDataException {
-        try (Connection conn = DBConnection.getConnection();
+    public Optional<Application> findByDriveAndStudent(int driveId, int studentId) throws SQLException, InvalidDataException {        try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_DRIVE_AND_STUDENT)) {
 
             ps.setInt(1, driveId);
@@ -218,6 +221,19 @@ public class ApplicationDAO {
             }
         }
         return Optional.empty();
+    }
+
+    public List<Application> findAll() throws SQLException, InvalidDataException {
+        List<Application> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(mapResultSetToApplication(rs));
+            }
+        }
+        return list;
     }
 
     public boolean updateStatus(int applicationId, ApplicationStatus status, String feedback)
