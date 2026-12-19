@@ -11,3 +11,4 @@ public class DuplicateRecordException extends Exception {
         super(message, cause);
     }
 }
+// catching exception for duplicate record
